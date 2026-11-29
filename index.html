@@ -368,6 +368,11 @@ input,textarea{font-size:16px}
 .stack .pav{width:30px;height:30px;font-size:12px;margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
 .stack .pav:first-child{margin-left:0}
 .pool .bar{margin-top:10px}
+.icgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.ict{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;font-size:12px;font-weight:600;color:var(--sub)}
+.ict img{width:100%;max-width:58px;aspect-ratio:1;border-radius:22%;display:block;box-shadow:0 0 0 2px transparent}
+.ict.on{color:var(--fg)}
+.ict.on img{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
 </style>
 </head>
 <body>
@@ -595,7 +600,7 @@ applyTheme();
 function closeSet(){document.getElementById('set').classList.remove('open')}
 function drawSet(){
   var th=state.theme||'system',seg=['system','light','dark'].map(function(v){return '<button data-th="'+v+'" class="'+(th===v?'on':'')+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>'}).join('');
-  document.getElementById('set').innerHTML='<div class="in"><div class="ovtop"><button id="sx" aria-label="Close">✕</button><span style="font-weight:700;font-size:17px;align-self:center">Settings</span><span style="width:42px"></span></div><h2 style="margin-left:0">Account</h2><div class="card" style="padding:6px 18px"><button class="srow" id="sprof"><span>Profile</span><span class="sm">'+esc(ME.name)+' ›</span></button></div><h2 style="margin-left:0">Appearance</h2><div class="card"><div class="lbl" style="margin-bottom:10px">Theme</div><div class="seg" style="margin:0">'+seg+'</div></div><h2 style="margin-left:0">Security</h2><div class="card" style="padding:6px 18px">'+pinRows()+'</div><h2 style="margin-left:0">Offer pictures</h2><div class="card" style="padding:6px 18px">'+offerPicRows()+'</div><h2 style="margin-left:0">Reset</h2><div class="card" style="padding:6px 18px 14px"><button class="srow red" id="swipe"><span>Wipe billings</span><span class="sm">›</span></button><div class="sm">Clears everything and starts the app fresh.</div></div><h2 style="margin-left:0">About</h2><div class="card"><div class="lbl"><span data-an>'+AN()+'</span> is not a real bank</div><div class="sm" style="margin-top:6px;line-height:1.45">Any money taken out or transferred is fake. Balances, payments, withdrawals, cards and offers are pretend, and no real money ever moves.</div></div></div>';
+  document.getElementById('set').innerHTML='<div class="in"><div class="ovtop"><button id="sx" aria-label="Close">✕</button><span style="font-weight:700;font-size:17px;align-self:center">Settings</span><span style="width:42px"></span></div><h2 style="margin-left:0">Account</h2><div class="card" style="padding:6px 18px"><button class="srow" id="sprof"><span>Profile</span><span class="sm">'+esc(ME.name)+' ›</span></button></div><h2 style="margin-left:0">Appearance</h2><div class="card"><div class="lbl" style="margin-bottom:10px">Theme</div><div class="seg" style="margin:0">'+seg+'</div></div><h2 style="margin-left:0">App icon</h2><div class="card">'+iconTiles()+'<div class="sm" style="margin-top:12px;line-height:1.45">After changing it, remove CashLarp from your home screen and add it again to see the new icon.</div></div><h2 style="margin-left:0">Security</h2><div class="card" style="padding:6px 18px">'+pinRows()+'</div><h2 style="margin-left:0">Offer pictures</h2><div class="card" style="padding:6px 18px">'+offerPicRows()+'</div><h2 style="margin-left:0">Reset</h2><div class="card" style="padding:6px 18px 14px"><button class="srow red" id="swipe"><span>Wipe billings</span><span class="sm">›</span></button><div class="sm">Clears everything and starts the app fresh.</div></div><h2 style="margin-left:0">About</h2><div class="card"><div class="lbl"><span data-an>'+AN()+'</span> is not a real bank</div><div class="sm" style="margin-top:6px;line-height:1.45">Any money taken out or transferred is fake. Balances, payments, withdrawals, cards and offers are pretend, and no real money ever moves.</div></div></div>';
   document.getElementById('sx').onclick=closeSet;
   document.getElementById('sprof').onclick=function(){closeSet();openProf()};
   document.getElementById('swipe').onclick=openWipe;
@@ -849,6 +854,32 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-pl]'
   if(a==='out'){if(!(p.got>0)){toast('Nothing to cash out yet');return}if(overLimit(p.got)){toast('That would put you over $250,000,000');return}state.bal+=p.got;state.tx.unshift({kind:'pool',label:'Pool: '+p.name,amt:p.got,at:Date.now()});toast('Cashed out '+money(p.got)+' from '+p.name);P.splice(i,1)}
   else{if(p.got>0){toast('Cash out first, or the money stays in the pool');return}P.splice(i,1);toast('Pool ended')}
   save();render()});
+
+/* app icon picker (original designs) */
+var ICONS=[['dollar','Dollar'],['star','Sparkle'],['planet','Planet'],['c','C'],['l','L']];
+var _icCache={};
+function drawIcon(k,n){var key=k+n;if(_icCache[key])return _icCache[key];var c=document.createElement('canvas');c.width=c.height=n;var g=c.getContext('2d');g.scale(n/512,n/512);
+  g.fillStyle='#070a2a';g.fillRect(0,0,512,512);
+  function blob(x,y,r,col){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,512,512)}
+  blob(256,410,300,'rgba(122,77,255,.9)');blob(143,205,280,'rgba(236,92,214,.95)');blob(384,180,300,'rgba(61,107,255,.95)');
+  g.fillStyle='#fff';[[90,80,3],[420,110,2.5],[380,430,3],[120,400,2],[460,300,2],[60,260,2.5],[300,60,2]].forEach(function(s){g.beginPath();g.arc(s[0],s[1],s[2],0,7);g.fill()});
+  g.shadowColor='rgba(217,200,255,.85)';g.shadowBlur=28;g.fillStyle='#fff';g.strokeStyle='#fff';g.lineCap='round';
+  if(k==='dollar'){g.font='bold 330px "DejaVu Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('$',256,272);g.lineWidth=18;g.lineJoin='round';g.shadowBlur=0;g.strokeText('$',256,272)}
+  else if(k==='star'){g.beginPath();g.moveTo(256,92);g.quadraticCurveTo(278,234,420,256);g.quadraticCurveTo(278,278,256,420);g.quadraticCurveTo(234,278,92,256);g.quadraticCurveTo(234,234,256,92);g.fill()}
+  else if(k==='planet'){g.save();g.translate(256,256);g.rotate(-.4);g.lineWidth=20;g.beginPath();g.ellipse(0,0,178,50,0,Math.PI,2*Math.PI);g.stroke();g.restore();g.beginPath();g.arc(256,256,92,0,7);g.fill();g.save();g.translate(256,256);g.rotate(-.4);g.lineWidth=20;g.beginPath();g.ellipse(0,0,178,50,0,0,Math.PI);g.stroke();g.restore()}
+  else if(k==='c'){g.lineWidth=54;g.beginPath();g.arc(256,256,110,Math.PI/4,-Math.PI/4);g.stroke()}
+  else{g.fillRect(196,136,52,240);g.fillRect(196,332,160,44)}
+  return _icCache[key]=c.toDataURL('image/png')}
+function applyIcon(){var k=state.icon;if(!k||k==='dollar')return;try{
+  var a=document.querySelector('link[rel="apple-touch-icon"]');if(a)a.href=drawIcon(k,180);
+  var f=document.querySelector('link[rel="icon"]');if(f)f.href=drawIcon(k,192);
+  var base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
+  var m={id:base,name:'CashLarp',short_name:'CashLarp',start_url:base,scope:base,display:'standalone',orientation:'portrait',background_color:'#000000',theme_color:'#05071f',icons:[{src:drawIcon(k,192),sizes:'192x192',type:'image/png',purpose:'any'},{src:drawIcon(k,512),sizes:'512x512',type:'image/png',purpose:'any'}]};
+  var ml=document.querySelector('link[rel="manifest"]');if(ml)ml.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+}catch(e){}}
+function iconTiles(){var cur=state.icon||'dollar';return '<div class="icgrid">'+ICONS.map(function(i){return '<button class="ict'+(cur===i[0]?' on':'')+'" data-ic="'+i[0]+'" aria-label="'+i[1]+' icon"><img src="'+drawIcon(i[0],120)+'" alt=""><span>'+i[1]+'</span></button>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ic]');if(!b)return;var k=b.getAttribute('data-ic');if(k===(state.icon||'dollar'))return;state.icon=k;save();if(k==='dollar')location.reload();else{applyIcon();drawSet();toast('Icon changed. Re-add CashLarp to your home screen to see it.')}});
+applyIcon();
 
 /* offers + insights */
 var BR=[['Walmart','#0071ce','W','5%'],['Target','#cc0000','T','5%'],['7-Eleven','#e0301e','7','10%'],['Starbucks','#00704a','S','5%'],['Dunkin’','#f26a1b','D','5%'],['Chipotle','#a81612','C','10%'],['McDonald’s','#da291c','M','5%'],['Home Depot','#f96302','H','5%'],['CVS','#cc0000','C','5%'],['Amazon','#ff9900','a','3%'],['Shell','#f2b100','S','5%'],['Uber Eats','#06c167','U','10%']];
