@@ -358,6 +358,16 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 *{-webkit-tap-highlight-color:transparent}
 button,.pad button,nav button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{font-size:16px}
+.rurow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.rurow b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.sw{width:50px;height:30px;border-radius:999px;background:var(--chip);position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--neb)}
+.sw.on::after{transform:translateX(20px)}
+.stack{display:flex;align-items:center}
+.stack .pav{width:30px;height:30px;font-size:12px;margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
+.stack .pav:first-child{margin-left:0}
+.pool .bar{margin-top:10px}
 </style>
 </head>
 <body>
@@ -561,7 +571,7 @@ function render(){document.title=APPNAME;
   if(view==="home"){
     m.innerHTML=
     '<div class="hero galaxy" style="'+gd()+'"><div class="ht"><span>Money</span><span class="hi"><button class="gb" id="srchBtn" aria-label="Search people">'+SRCH+'</button><button class="gb bell" id="bellBtn" aria-label="Notifications">'+BELL+(unread()?'<i class="bdot"></i>':'')+'</button><button class="gb" id="setBtn" aria-label="Settings">'+GEAR+'</button><button class="me" id="meBtn" aria-label="Change photo">'+av(ME)+'</button></span></div><div class="flipw hm"><div class="flipi'+(flipped?' fl':'')+'" id="hflip" tabindex="0" role="button" aria-label="Card. Drag sideways to flip"><div class="mini galaxy'+(locked?' locked':'')+(miniAnim?' '+miniAnim:'')+'" style="'+gd()+'"><span class="lockov"><span class="lb"><svg width="30" height="30" viewBox="0 0 32 32"><path class="sh" d="M10 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="7" y="15" width="18" height="13" rx="3" fill="#fff"/><circle cx="16" cy="21.5" r="1.8" fill="#333"/></svg></span></span><span class="gold">'+esc(ME.tag)+'</span><span class="chip"></span><span class="cl" data-an>'+AN()+'</span><span class="mnum">'+(locked?'Locked':'•• 1286')+'</span></div><div class="mini back2 galaxy'+(locked?' locked':'')+'" style="'+gd()+'"><div class="mag"></div><div class="bn2">'+bnum()+'</div><div class="bname2">Larp God</div><div class="bhint">'+(rev?'Tap to hide':'Tap to reveal')+'</div><div class="bdet">'+bdet()+'</div></div></div></div><div class="two hl"><button id="hlk">'+lockI()+(locked?'Unlock':'Lock')+'</button><button id="hcp">•• 1286</button></div></div><div class="panel"><button class="bal" id="balBtn"><span class="cb">Cash balance •• 1286 ›</span><span class="bn">'+money(state.bal)+'</span></button><div class="top2"><button data-m="add">Add money</button><button data-m="out">Withdraw</button></div></div>'+
-    inReqBlock()+recentBlock()+savCard()+'<div id="stats" hidden><div class="card status"><div class="r"><span class="lbl"><span class="gi"></span>Blue status</span><span class="lbl">'+money0(st.renew)+' to renew</span></div><div class="bar"><i style="width:'+Math.max(st.prog*100,4)+'%"></i></div></div>'+
+    inReqBlock()+recentBlock()+savCard()+poolsBlock()+'<div id="stats" hidden><div class="card status"><div class="r"><span class="lbl"><span class="gi"></span>Blue status</span><span class="lbl">'+money0(st.renew)+' to renew</span></div><div class="bar"><i style="width:'+Math.max(st.prog*100,4)+'%"></i></div></div>'+
     savCard()+
     '<div class="card"><div class="lbl">Borrow</div><div class="bw">'+ring(st.avail/1000,26,3.5,'var(--blue)')+'<div class="v">'+money(st.avail)+'<span> available</span></div></div><div class="bw">'+ring(.25,26,3.5,'var(--sub)')+'<div class="v">$50.00<span> owed</span></div></div></div>'+
     cryptoCard()+
@@ -626,7 +636,7 @@ function openConfirm(v){
   ok.onclick=function(){if(!ni.value.trim())return;gate(doPay)};function doPay(){
     var note=ni.value.trim().slice(0,60);if(!note)return;
     if(pendAmt>state.bal){closeConf();return}
-    state.bal-=pendAmt;state.tx.unshift({kind:'send',label:'Sent to '+(rcpt.dn||rcpt.name),amt:-pendAmt,at:Date.now(),hue:rcpt.hue,tag:rcpt.tag,pf:rcpt.pf,note:note});save();render();
+    state.bal-=pendAmt;state.tx.unshift({kind:'send',label:'Sent to '+(rcpt.dn||rcpt.name),amt:-pendAmt,at:Date.now(),hue:rcpt.hue,tag:rcpt.tag,pf:rcpt.pf,note:note});roundUp(pendAmt);save();render();
     c.classList.remove('pay');
     c.innerHTML='<div class="in" style="text-align:center;padding:10px 0 6px"><svg width="84" height="84" viewBox="0 0 84 84" style="margin:14px auto 8px;display:block"><circle cx="42" cy="42" r="38" fill="var(--blue)"/><path class="ck" d="M26 43l11 11 21-24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="big" style="font-size:44px">'+money(pendAmt)+'</div><div class="sm" style="margin:6px 0 14px">Sent to '+esc(rcpt.dn||rcpt.name)+'</div><button class="btn" id="cdone">Done</button></div>';
     document.getElementById('cdone').onclick=function(){closeConf();closeSheet()};
@@ -668,6 +678,7 @@ function trade(v){
   }else{
     var val=(state.crypto[c]||0)*p;
     if(v>val+0.005){err('You only have '+money(val)+' of '+nm+'.');return}
+    if(overLimit(v)){err('Your balance can\u2019t go over $250,000,000.');return}
     mostSold=v>=0.8*val;
     state.crypto[c]=Math.max(0,(state.crypto[c]||0)-v/p);if(state.crypto[c]*p<0.01)state.crypto[c]=0;
     state.bal+=v;soldAll=state.crypto[c]===0;
@@ -691,7 +702,7 @@ function recentBlock(){if(!state.tx.length)return '';return '<h2>Recent</h2>'+ro
 function akStep(){var A=state.akdm,r=(Math.random()-.5)*0.02;A.p=Math.max(1,+(A.p*(1+r)).toFixed(2));A.h.push(A.p);if(A.h.length>60)A.h.shift();A.last=Date.now()}
 /* requests */
 var pendKind=null,pendV=0;
-document.getElementById('req').onclick=function(){var v=parseFloat(raw);if(!v||v<=0){err('Enter an amount.');return}if(v<1){err('You need to request at least $1.');return}if(!rcpt){pendKind='req';pendV=v;openPeople();return}openRequest(v)};
+document.getElementById('req').onclick=function(){var v=parseFloat(raw);if(!v||v<=0){err('Enter an amount.');return}if(v<1){err('You need to request at least $1.');return}if(overLimit(v)){err('Your balance can\u2019t go over $250,000,000.');return}if(!rcpt){pendKind='req';pendV=v;openPeople();return}openRequest(v)};
 function openRequest(v){
   var n=rcpt.dn||rcpt.name.split(' ')[0],c=document.getElementById('conf');
   c.classList.add('pay');
@@ -712,10 +723,12 @@ function openRequest(v){
   setTimeout(function(){try{ni.focus()}catch(e){}},350);
 }
 function schedReq(t){setTimeout(function(){resolveReq(t.id)},Math.max(0,(t.due||t.at)-Date.now()))}
+var LIMIT=250000000;function overLimit(a){return state.bal+a>LIMIT+1e-9}
+function payOdds(v){return v>100000?0:v>50000?0.035:v>5000?0.07:v>1000?0.09:0.15}
 function resolveReq(id){
   var t=state.tx.filter(function(x){return x.id===id})[0];if(!t||t.st!=='pending')return;
   var n=t.who||t.label.replace('Requested from ','');
-  if(Math.random()<.4){t.st='paid';state.bal+=t.req;state.tx.unshift({kind:'got',label:n+' paid you',amt:t.req,at:Date.now(),hue:t.hue,tag:t.tag,pf:t.pf,note:t.note});toast(n+' paid your '+money(t.req)+' request')}
+  if(Math.random()<payOdds(t.req)&&!overLimit(t.req)){t.st='paid';state.bal+=t.req;state.tx.unshift({kind:'got',label:n+' paid you',amt:t.req,at:Date.now(),hue:t.hue,tag:t.tag,pf:t.pf,note:t.note});toast(n+' paid your '+money(t.req)+' request')}
   else{t.st='declined';toast(n+' declined your request')}
   save();if(window.__drag)return;render();if(document.getElementById('ana').classList.contains('open'))drawAna();
 }
@@ -723,11 +736,11 @@ state.tx.forEach(function(t){if(t.kind==='req'&&t.st==='pending')schedReq(t)});
 
 /* savings */
 (function(){if(!state.sav)state.sav={bal:0,goal:1000};save()})();
-function savCard(){var sv=state.sav,f=Math.min(1,sv.bal/sv.goal);return '<div class="card svc"><div class="sav"><div><div class="lbl">Savings</div><div class="big">'+money(sv.bal)+'</div><div class="sm">'+(sv.bal>=sv.goal?'Goal reached':money0(sv.goal-sv.bal)+' to '+money0(sv.goal)+' goal')+'</div></div><div class="ringw">'+ring(f,54,3,'var(--blue)')+'<b>$</b></div></div><div class="two cbtns"><button data-sv="in" class="cbuy">Add</button><button data-sv="out">Transfer out</button></div></div>'}
+function savCard(){var sv=state.sav,f=Math.min(1,sv.bal/sv.goal);return '<div class="card svc"><div class="sav"><div><div class="lbl">Savings</div><div class="big">'+money(sv.bal)+'</div><div class="sm">'+(sv.bal>=sv.goal?'Goal reached':money0(sv.goal-sv.bal)+' to '+money0(sv.goal)+' goal')+'</div></div><div class="ringw">'+ring(f,54,3,'var(--blue)')+'<b>$</b></div></div><div class="rurow"><div><b>Round Ups</b><span class="sm">Rounds each payment up to the next dollar and saves the change</span></div><button class="sw'+(state.roundups?' on':'')+'" data-ru aria-label="Round Ups" aria-pressed="'+(state.roundups?'true':'false')+'"></button></div><div class="two cbtns"><button data-sv="in" class="cbuy">Add</button><button data-sv="out">Transfer out</button></div></div>'}
 function savMove(v){
   var sv=state.sav;
   if(mode==='savin'){if(v>state.bal){err('Not enough money. Add more first.');return}state.bal-=v;sv.bal+=v;state.tx.unshift({kind:'savin',label:'Moved to Savings',amt:-v,at:Date.now()})}
-  else{if(v>sv.bal+0.005){err('You only have '+money(sv.bal)+' in Savings.');return}sv.bal=Math.max(0,sv.bal-v);state.bal+=v;state.tx.unshift({kind:'savout',label:'Moved from Savings',amt:v,at:Date.now()})}
+  else{if(v>sv.bal+0.005){err('You only have '+money(sv.bal)+' in Savings.');return}if(overLimit(v)){err('Your balance can\u2019t go over $250,000,000.');return}sv.bal=Math.max(0,sv.bal-v);state.bal+=v;state.tx.unshift({kind:'savout',label:'Moved from Savings',amt:v,at:Date.now()})}
   var hit=mode==='savin'&&sv.bal>=sv.goal;
   save();closeSheet();render();toast(hit?'Savings goal reached! ✨':mode==='savin'?'Added '+money(v)+' to Savings':'Moved '+money(v)+' to Cash');
   if(hit){sv.goal+=1000;save();render()}
@@ -748,7 +761,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-ir]');if(!b)return;
   var t=state.tx.filter(function(x){return x.id===b.getAttribute('data-id')})[0];if(!t||t.st!=='pending')return;
   if(b.getAttribute('data-ir')==='d'){t.st='declined';toast('Declined '+t.who+'’s request')}
-  else{if(t.req>state.bal){toast('Not enough money to pay '+t.who);return}state.bal-=t.req;t.st='paid';state.tx.unshift({kind:'send',label:'Sent to '+t.who,amt:-t.req,at:Date.now(),hue:t.hue,tag:t.tag,pf:t.pf,note:t.note});toast('Paid '+t.who+' '+money(t.req))}
+  else{if(t.req>state.bal){toast('Not enough money to pay '+t.who);return}state.bal-=t.req;t.st='paid';state.tx.unshift({kind:'send',label:'Sent to '+t.who,amt:-t.req,at:Date.now(),hue:t.hue,tag:t.tag,pf:t.pf,note:t.note});roundUp(t.req);toast('Paid '+t.who+' '+money(t.req))}
   save();render();
 });
 setInterval(function(){if(!document.hidden)maybeInReq(true)},120000);
@@ -756,7 +769,7 @@ setInterval(function(){if(!document.hidden)maybeInReq(true)},120000);
 /* activity filters */
 var actF='all',actQ='';
 var AF=[['all','All'],['pay','Payments'],['req','Requests'],['cash','Cash'],['crypto','Crypto'],['sav','Savings']];
-function actMatch(t){var k=t.kind,g=actF==='all'||(actF==='pay'&&(k==='send'||k==='got'))||(actF==='req'&&(k==='req'||k==='inreq'))||(actF==='cash'&&(k==='add'||k==='out'))||(actF==='crypto'&&(k==='buy'||k==='sell'))||(actF==='sav'&&(k==='savin'||k==='savout'));if(!g)return false;if(!actQ)return true;var q=actQ.toLowerCase();return (t.label+' '+(t.note||'')+' '+(t.tag||'')).toLowerCase().indexOf(q)>-1}
+function actMatch(t){var k=t.kind,g=actF==='all'||(actF==='pay'&&(k==='send'||k==='got'))||(actF==='req'&&(k==='req'||k==='inreq'))||(actF==='cash'&&(k==='add'||k==='out'||k==='pool'))||(actF==='crypto'&&(k==='buy'||k==='sell'))||(actF==='sav'&&(k==='savin'||k==='savout'||k==='ru'));if(!g)return false;if(!actQ)return true;var q=actQ.toLowerCase();return (t.label+' '+(t.note||'')+' '+(t.tag||'')).toLowerCase().indexOf(q)>-1}
 function actList(){var L=state.tx.filter(actMatch);return L.length?rows(L):'<div class="empty">'+(state.tx.length?'Nothing matches that.':'No activity yet. Add some money to get started.')+'</div>'}
 function actView(){return '<h2 style="margin:18px 6px 8px;font-size:30px">Activity</h2><input id="actS" class="cinput" style="margin:6px 0 10px" placeholder="Search activity" autocomplete="off" value="'+esc(actQ)+'"><div class="chips">'+AF.map(function(f){return '<button data-af="'+f[0]+'" class="'+(actF===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div><div id="actList">'+actList()+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-af]');if(!b)return;actF=b.getAttribute('data-af');Array.prototype.forEach.call(document.querySelectorAll('[data-af]'),function(x){x.classList.toggle('on',x===b)});var l=document.getElementById('actList');if(l)l.innerHTML=actList()});
@@ -813,6 +826,30 @@ var APPNAME='CashLarp';function AN(){return APPNAME}
 function badName(v){var n=v.toLowerCase().replace(/\$/g,'s').replace(/@/g,'a').replace(/0/g,'o').replace(/[1!|]/g,'l').replace(/[^a-z]/g,'');
   if(n==='cash'||n==='cashap'||n.indexOf('cashapp')>-1||n.indexOf('squarecash')>-1)return true;
   return ['venmo','paypal','zelle','chime','applepay','applecash','googlepay','gpay','googlewallet','revolut','sofi','varo','wellsfargo','chase','bankofamerica'].some(function(b){return n.indexOf(b)>-1})}
+/* round ups */
+function roundUp(v){if(!state.roundups)return;var ru=+(Math.floor(v)+1-v).toFixed(2);if(ru<=0||ru>state.bal)return;state.bal-=ru;state.sav.bal+=ru;state.tx.unshift({kind:'ru',label:'Round Up to Savings',amt:-ru,at:Date.now()+1})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ru]');if(!b)return;state.roundups=!state.roundups;save();render();if(document.getElementById('ana').classList.contains('open'))drawAna();toast(state.roundups?'Round Ups on':'Round Ups off')});
+/* pools */
+function poolsBlock(){var P=(state.pools||[]);var head='<h2 style="display:flex;justify-content:space-between;align-items:center">Pools'+(P.length?'<button class="olb" data-pl="new">New pool</button>':'')+'</h2>';
+  if(!P.length)return head+'<div class="card"><div class="lbl">Start a pool</div><div class="sm" style="margin:6px 0 14px;line-height:1.45">Collect money from friends for a trip, a gift or anything else. Friends chip in over time.</div><button class="btn" data-pl="new" style="margin:0">Start a pool</button></div>';
+  return head+P.map(function(p){var f=Math.min(1,p.got/p.goal),cs=p.contrib.slice(-5).reverse();return '<div class="card pool"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="lbl" style="font-size:17px">'+esc(p.name)+'</div><span class="sm">'+(p.got>=p.goal?'Goal reached':Math.round(f*100)+'%')+'</span></div><div class="big" style="font-size:28px">'+money(p.got)+' <span class="sm" style="font-size:15px">of '+money0(p.goal)+'</span></div><div class="bar"><i style="width:'+Math.max(f*100,2)+'%"></i></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><div class="stack">'+(cs.length?cs.map(function(c){return av(c)}).join(''):'<span class="sm">No one has chipped in yet</span>')+'</div><span class="sm">'+p.contrib.length+' contribution'+(p.contrib.length===1?'':'s')+'</span></div><div class="two cbtns"><button data-pl="end" data-pid="'+p.id+'">End pool</button><button data-pl="out" data-pid="'+p.id+'" class="cbuy">Cash out</button></div></div>'}).join('')}
+function newPool(){
+  var c=document.getElementById('conf');
+  c.innerHTML='<div class="in"><div class="grab"></div><div class="big" style="font-size:26px;margin:4px 0 6px">Start a pool</div><div class="sm">Friends will chip in over time.</div><label class="plbl" for="plN">Pool name</label><input id="plN" class="cinput" maxlength="30" placeholder="Beach trip" autocomplete="off"><label class="plbl" for="plG">Goal</label><input id="plG" class="cinput" inputmode="decimal" placeholder="$500" autocomplete="off"><div class="perr" id="plE"></div><button class="btn" id="plOk">Start pool</button><button class="btn g" id="plX">Cancel</button></div>';
+  document.getElementById('plX').onclick=closeConf;
+  document.getElementById('plOk').onclick=function(){var n=document.getElementById('plN').value.trim(),g=parseFloat(document.getElementById('plG').value.replace(/[^0-9.]/g,'')),er=document.getElementById('plE');
+    if(!n){er.textContent='Give your pool a name.';return}if(!g||g<1){er.textContent='Set a goal of at least $1.';return}if(g>LIMIT){er.textContent='Goal can’t be over $250,000,000.';return}
+    state.pools=state.pools||[];state.pools.unshift({id:'p'+Date.now(),name:n,goal:Math.round(g*100)/100,got:0,contrib:[],at:Date.now()});save();closeConf();render();toast('Pool started');};
+  c.classList.add('open');document.getElementById('aback').classList.add('open');setTimeout(function(){try{document.getElementById('plN').focus()}catch(e){}},300);
+}
+function poolTick(){var P=state.pools||[],ch=false;P.forEach(function(p){if(p.got>=p.goal||Math.random()>.5||!state.people.length)return;var who=state.people[Math.floor(Math.random()*state.people.length)],n=who.dn||who.name.split(' ')[0],a=Math.min(+(p.goal-p.got).toFixed(2),5+Math.floor(Math.random()*46));if(a<=0)return;p.got=+(p.got+a).toFixed(2);p.contrib.push({name:n,tag:who.tag,hue:who.hue,pf:who.pf,amt:a,at:Date.now()});ch=true;toast(n+' added '+money(a)+' to '+p.name)});if(ch){save();if(!window.__drag&&view==='home')render()}}
+setInterval(function(){if(!document.hidden)poolTick()},60000);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-pl]');if(!b)return;var a=b.getAttribute('data-pl');if(a==='new'){newPool();return}
+  var P=state.pools||[],i=-1;P.forEach(function(p,j){if(p.id===b.getAttribute('data-pid'))i=j});if(i<0)return;var p=P[i];
+  if(a==='out'){if(!(p.got>0)){toast('Nothing to cash out yet');return}if(overLimit(p.got)){toast('That would put you over $250,000,000');return}state.bal+=p.got;state.tx.unshift({kind:'pool',label:'Pool: '+p.name,amt:p.got,at:Date.now()});toast('Cashed out '+money(p.got)+' from '+p.name);P.splice(i,1)}
+  else{if(p.got>0){toast('Cash out first, or the money stays in the pool');return}P.splice(i,1);toast('Pool ended')}
+  save();render()});
+
 /* offers + insights */
 var BR=[['Walmart','#0071ce','W','5%'],['Target','#cc0000','T','5%'],['7-Eleven','#e0301e','7','10%'],['Starbucks','#00704a','S','5%'],['Dunkin’','#f26a1b','D','5%'],['Chipotle','#a81612','C','10%'],['McDonald’s','#da291c','M','5%'],['Home Depot','#f96302','H','5%'],['CVS','#cc0000','C','5%'],['Amazon','#ff9900','a','3%'],['Shell','#f2b100','S','5%'],['Uber Eats','#06c167','U','10%']];
 var CATS=['Food & drink','Groceries','Shopping','Transport','Entertainment','Other','Withdrawals','Crypto'];
@@ -820,7 +857,7 @@ function offerCards(){return BR.map(function(o,i){var on=(state.offers||[]).inde
 function catOf(t){var h=0,s=t.label+Math.floor(t.at/6e4);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return t.kind==='out'?6:t.kind==='buy'?7:h%6}
 function insightsBlock(){
   var d=new Date(),m=d.getMonth(),y=d.getFullYear(),pm=(m+11)%12,py=m===0?y-1:y,cur=0,prev=0,c=[0,0,0,0,0,0,0,0];
-  state.tx.forEach(function(t){if(t.amt>=0||t.kind==='savin')return;var x=new Date(t.at),a=-t.amt;if(x.getMonth()===m&&x.getFullYear()===y){cur+=a;c[catOf(t)]+=a}else if(x.getMonth()===pm&&x.getFullYear()===py)prev+=a});
+  state.tx.forEach(function(t){if(t.amt>=0||t.kind==='savin'||t.kind==='ru')return;var x=new Date(t.at),a=-t.amt;if(x.getMonth()===m&&x.getFullYear()===y){cur+=a;c[catOf(t)]+=a}else if(x.getMonth()===pm&&x.getFullYear()===py)prev+=a});
   var dl=prev?(cur-prev)/prev*100:null,rows=CATS.map(function(n,i){return{n:n,v:c[i]}}).filter(function(x){return x.v>0}).sort(function(a,b){return b.v-a.v}).slice(0,4);
   var body=cur?rows.map(function(x){return '<div class="cat"><div class="h"><span>'+x.n+'</span><span>'+money(x.v)+'</span></div><div class="b"><i style="width:'+(x.v/cur*100)+'%"></i></div></div>'}).join(''):'<div class="sm" style="margin-top:12px">Send or withdraw money to see where it goes.</div>';
   return '<h2>Spending insights</h2><div class="card"><div class="lbl">Spent in '+d.toLocaleString('en-US',{month:'long'})+'</div><div class="big">'+money(cur)+'</div><div class="sm" style="font-weight:600;margin-top:4px">'+(dl===null?'No spending last month':(dl>=0?'↑ ':'↓ ')+Math.abs(dl).toFixed(0)+'% vs last month')+'</div>'+body+'</div>';
@@ -871,7 +908,7 @@ function press(k){
   else if(k==="."){if(raw.indexOf(".")<0)raw=(raw||"0")+"."}
   else{
     var d=raw.split(".")[1];if(d&&d.length>=2)return;
-    if(raw.replace(".","").length>=8)return;
+    if(raw.indexOf(".")<0&&raw.length>=9)return;
     raw=raw==="0"?k:raw+k;
   }
   drawAmt();
@@ -894,7 +931,7 @@ document.getElementById("go").onclick=function(){
   var now=Date.now();
   if(mode==="buy"||mode==="sell"){trade(v);return}
   if(mode==="savin"||mode==="savout"){savMove(v);return}
-  if(mode==="add"){state.bal+=v;state.tx.unshift({kind:"add",label:"Added cash",amt:v,at:now})}
+  if(mode==="add"){if(overLimit(v)){err("Your balance can\u2019t go over $250,000,000.");return}state.bal+=v;state.tx.unshift({kind:"add",label:"Added cash",amt:v,at:now})}
   else{
     if(v>state.bal){err("Not enough money. Add more first.");return}
     if(mode==="send"){
