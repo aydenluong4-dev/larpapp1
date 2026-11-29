@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: larpapp
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./
